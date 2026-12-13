@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统训练台</title>
+<style>
+  :root{
+    --bg:#ffffff; --text:#1a1a1a; --muted:#8a8a8a; --faint:#c2c2c2;
+    --line:#ededed; --link:#1a56db; --mark:#f2f6ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111214; --text:#e8e8e8; --muted:#8f9096; --faint:#4a4b50;
+      --line:#26272b; --link:#7aa2f7; --mark:#1b2333;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.78;-webkit-font-smoothing:antialiased;font-size:15px;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:54px 22px 80px}
+  h1{font-size:20px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .stage{font-size:13px;color:var(--muted);margin-top:16px;padding:9px 13px;background:var(--mark);border-radius:8px}
+  .stage b{color:var(--text)}
+  section{margin-top:42px}
+  h2{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.12em;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .block{padding:16px 0;border-bottom:1px solid var(--line)}
+  .block:last-child{border-bottom:none}
+  .t{font-size:16px;font-weight:600;line-height:1.55}
+  .t a{color:var(--text);text-decoration:none}
+  .t a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+  .lbl{color:var(--faint);font-size:11.5px;letter-spacing:.08em;margin-top:14px}
+  .txt{color:var(--muted);font-size:14px;margin-top:3px}
+  .txt b, .txt strong{color:var(--text);font-weight:600}
+  ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  li{margin:2px 0}
+  .goal{margin-top:12px;font-size:14px;color:var(--text);background:var(--mark);border-radius:8px;padding:10px 13px}
+  .why{font-size:14px;color:var(--muted);margin-top:6px}
+  .why b{color:var(--text)}
+  .chain{margin-top:6px}
+  .chain div{font-size:13.5px;color:var(--muted);padding:5px 0}
+  .chain div.now{color:var(--text);font-weight:600}
+  .chain span{display:inline-block;width:18px;color:var(--faint);font-variant-numeric:tabular-nums}
+  footer{margin-top:52px;color:var(--faint);font-size:12.5px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>系统训练台</h1>
+    <div class="sub" id="date"></div>
+    <div class="stage" id="stage"></div>
+  </header>
+  <div id="body"></div>
+  <footer>
+    每天 30 分钟：任务 20 分钟 + AI 进展 3 分钟 + 回顾<br>
+    <a href="./history.html">往期任务 →</a> · <a href="./合集.md">全部合集 →</a> · 云端自动更新 · 做完把你的一句话判断发给我
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  "date": "2026-12-13 周日",
+  "chain": {
+    "name": "测试流程链",
+    "day": 1,
+    "layers": [
+      "第1层：接收上位机/工艺下发的目标位置、速度、步进与轨迹指令，明确输入接口、单位、坐标系与同步要求。",
+      "第2层：控制器解析指令并生成运动规划（插补、加减速、限位与安全逻辑），判断Codesys/ST程序中的指令流与状态机是否正确响应。",
+      "第3层：伺服驱动器与FOC无刷电机把规划量转换为电流/转矩输出，关注使能、增益、带宽与跟随误差是否在合理范围。",
+      "第4层：机械传动与转台/调台机构执行动作，关注背隙、刚度、摩擦、模态与热变形对实际位移的影响。",
+      "第5层：测量系统（编码器/激光干涉仪/自准直仪等）采集实际位置与姿态数据，确认采样率、分辨率、同步与安装基准可靠。",
+      "第6层：数据处理与指标计算（定位精度、重复定位精度、最小步进、跟随误差、模态参数、热漂移），判断算法与滤波是否合理。",
+      "第7层：对照验收规范与系统指标给出结论（合格/偏差/根因方向），形成可追溯的测试报告与改进提问清单。"
+    ]
+  },
+  "task": {
+    "title": "测试流程链第1层：接住上位机指令——接口、单位、坐标系、同步",
+    "problem": "上位机/工艺下发目标位置、速度、步进、轨迹。你接得住吗？接口字段、单位（mm还是um、deg还是urad）、坐标系（机械原点/光栅零点/工件坐标）、同步（触发方式、时间戳）任一含糊，测试结果就不可信。",
+    "metrics": [
+      "能列出一次调台测试收到的全部指令字段及各自单位",
+      "能说清当前位置值属于哪个坐标系、原点在哪",
+      "能判断步进指令是最小步进还是插补步长",
+      "能指出同步是软触发、硬触发还是时间戳对齐"
+    ],
+    "fail": [
+      "位置差一个固定偏移 → 先怀疑坐标系原点不一致",
+      "速度/步进量级差1000倍 → 先怀疑mm与um混用",
+      "重复定位精度忽好忽坏 → 先怀疑触发同步抖动",
+      "轨迹起点对但中途漂 → 先怀疑插补周期与伺服周期不匹配"
+    ],
+    "ask": [
+      "下发的步进量单位是um还是脉冲？脉冲当量多少？",
+      "位置反馈用的是光栅还是编码器？零点与机械原点差多少？",
+      "轨迹指令的同步是控制器硬触发还是软件时间戳？"
+    ],
+    "act": "今天做一次最小步进测试前，把上位机下发的指令截图或抄下来，逐字段标注：名称、数值、单位、来源坐标系。然后拿实际反馈位置对一次，算差值。若差值恒定，记下它——这就是坐标系偏移量；若差值随机，查同步方式。顺手把热耗数据的时间戳与指令时间戳对一下，看是否同源。",
+    "goal": "能独立写出一张指令字段-单位-坐标系-同步方式对照表，并说出反馈与指令的固定偏移量。"
+  },
+  "ai": [
+    {
+      "t": "Zoox联合创始人新项目：可变形的配送机器人",
+      "url": "https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/",
+      "d": "Zoox联合创始人推出可变形的配送机器人，能在不同形态间切换以适应不同场景。",
+      "why": "变形机构意味着多自由度、多构型的运动控制与定位问题，与你日常接触的转台、调台定位精度、重复定位精度、最小步进和模态测试直接相关；你可以把它当作一个“多构型调台”的案例，练习从系统层面判断其定位链路的误差来源和验收指标。"
+    },
+    {
+      "t": "SpaceX灵感热泵初创公司融资3.2亿美元用于数据中心冷却",
+      "url": "https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/",
+      "d": "一家受SpaceX启发的热泵初创公司融资3.2亿美元，用于数据中心冷却。",
+      "why": "热管理直接影响光刻机部件的热耗与热稳定性，而你日常已在接触热耗数据；这条动态提醒你把“热耗—温控—定位精度”串成一条链，练习在系统层面判断热管理方案对调台精度和模态的影响，并形成可提问、可验收的视角。"
+    }
+  ],
+  "yesterday": "还没有反馈。做完今天这一步，把一句话判断发给我或写进 反馈.md，明天会显示在这里。"
+};
+
+function render(){
+  document.getElementById("date").textContent = DATA.date;
+  document.getElementById("stage").innerHTML =
+    `本周链条：<b>${DATA.chain.name}</b> · 第 <b>${DATA.chain.day}</b> / ${DATA.chain.layers.length} 层`;
+
+  let h = "";
+
+  h += `<section><h2>今天的任务 · 20 分钟</h2>`;
+  h += `<div class="block"><div class="t">${DATA.task.title}</div>
+    <div class="lbl">解决什么问题</div><div class="txt">${DATA.task.problem}</div>
+    <div class="lbl">关键指标</div><ul>${DATA.task.metrics.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">典型失效 → 先怀疑哪里</div><ul>${DATA.task.fail.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">该问专家什么</div><ul>${DATA.task.ask.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">用你手上的东西验证</div><div class="txt">${DATA.task.act}</div>
+    <div class="goal"><b>过关标准：</b>${DATA.task.goal}</div>
+  </div></section>`;
+
+  h += `<section><h2>AI 进展 · 3 分钟</h2>`;
+  DATA.ai.forEach(i => {
+    h += `<div class="block">
+      <div class="t"><a href="${i.url}" target="_blank" rel="noopener">${i.t}</a></div>
+      <div class="txt">${i.d}</div>
+      <div class="why">${i.why}</div>
+    </div>`;
+  });
+  h += `</section>`;
+
+  h += `<section><h2>昨天的一句话</h2><div class="block"><div class="txt">${DATA.yesterday}</div></div></section>`;
+
+  h += `<section><h2>本周链条一览</h2><div class="chain">`;
+  DATA.chain.layers.forEach((l,i) => {
+    const now = (i+1) === DATA.chain.day ? ' class="now"' : "";
+    h += `<div${now}><span>${i+1}</span>${l}</div>`;
+  });
+  h += `</div></section>`;
+
+  document.getElementById("body").innerHTML = h;
+}
+render();
+</script>
+</body>
+</html>
