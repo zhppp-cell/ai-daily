@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统训练台</title>
+<style>
+  :root{
+    --bg:#ffffff; --text:#1a1a1a; --muted:#8a8a8a; --faint:#c2c2c2;
+    --line:#ededed; --link:#1a56db; --mark:#f2f6ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111214; --text:#e8e8e8; --muted:#8f9096; --faint:#4a4b50;
+      --line:#26272b; --link:#7aa2f7; --mark:#1b2333;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.78;-webkit-font-smoothing:antialiased;font-size:15px;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:54px 22px 80px}
+  h1{font-size:20px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .stage{font-size:13px;color:var(--muted);margin-top:16px;padding:9px 13px;background:var(--mark);border-radius:8px}
+  .stage b{color:var(--text)}
+  section{margin-top:42px}
+  h2{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.12em;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .block{padding:16px 0;border-bottom:1px solid var(--line)}
+  .block:last-child{border-bottom:none}
+  .t{font-size:16px;font-weight:600;line-height:1.55}
+  .t a{color:var(--text);text-decoration:none}
+  .t a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+  .lbl{color:var(--faint);font-size:11.5px;letter-spacing:.08em;margin-top:14px}
+  .txt{color:var(--muted);font-size:14px;margin-top:3px}
+  .txt b, .txt strong{color:var(--text);font-weight:600}
+  ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  li{margin:2px 0}
+  .goal{margin-top:12px;font-size:14px;color:var(--text);background:var(--mark);border-radius:8px;padding:10px 13px}
+  .why{font-size:14px;color:var(--muted);margin-top:6px}
+  .why b{color:var(--text)}
+  .chain{margin-top:6px}
+  .chain div{font-size:13.5px;color:var(--muted);padding:5px 0}
+  .chain div.now{color:var(--text);font-weight:600}
+  .chain span{display:inline-block;width:18px;color:var(--faint);font-variant-numeric:tabular-nums}
+  footer{margin-top:52px;color:var(--faint);font-size:12.5px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>系统训练台</h1>
+    <div class="sub" id="date"></div>
+    <div class="stage" id="stage"></div>
+  </header>
+  <div id="body"></div>
+  <footer>
+    每天 30 分钟：任务 20 分钟 + AI 进展 3 分钟 + 回顾<br>
+    <a href="./history.html">往期任务 →</a> · <a href="./合集.md">全部合集 →</a> · 云端自动更新 · 做完把你的一句话判断发给我
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  "date": "2026-12-22 周二",
+  "chain": {
+    "name": "故障诊断链",
+    "day": 3,
+    "layers": [
+      "第1层 指令/输入：上位机或Codesys下发的目标位置、速度、轨迹与同步触发信号，先确认指令本身是否正确、时序是否对齐、单位与坐标系是否一致。",
+      "第2层 控制与驱动：伺服驱动器（FOC电流环/速度环/位置环）与ST程序的参数、增益、限幅和使能逻辑，判断是控制饱和、跟随误差还是程序逻辑导致的偏差。",
+      "第3层 执行与传动：无刷电机、减速/传动链、转台轴承与调台机械结构，关注背隙、刚度、摩擦、模态共振与装配预紧对运动传递的影响。",
+      "第4层 负载与环境：待测镜及工装的质量、重心、惯量与夹持状态，叠加温度漂移、热耗导致的变形和外部振动，判断负载与环境是否改变了系统特性。",
+      "第5层 测量链：编码器/光栅尺、LMS加速度传感器、采集卡与触发同步，确认分辨率、安装偏心、滤波与采样率是否让测量本身失真。",
+      "第6层 数据处理：从原始采样到定位误差、重复定位精度、最小步进、模态频率与热漂移的算法链路，检查去趋势、滤波、统计口径与样本量是否合理。",
+      "第7层 指标/结论：把测量结果对照规格书与验收标准，区分随机误差、系统性偏差和热/模态耦合因素，给出可复现的根因判断与验收结论。"
+    ]
+  },
+  "task": {
+    "title": "故障诊断链·第3层：执行与传动（调台机械侧）",
+    "problem": "调台重复定位差、最小步进走不动、模态测试有异常峰，你已排除伺服和程序，怎么判断是背隙、刚度、摩擦、共振还是预紧装配的问题？",
+    "metrics": [
+      "背隙：正反走同一目标，双向定位差应≤重复定位精度的一半",
+      "刚度：加载后位移回弹，残余偏移接近零才算正常",
+      "摩擦：低速段电流/力矩曲线应平滑，无明显台阶或抖动",
+      "模态：一阶共振频率应远离伺服带宽，且换向时无异常峰"
+    ],
+    "fail": [
+      "正反定位差大、单向重复好 → 先怀疑背隙或预紧不足",
+      "最小步进走不动或回弹 → 先怀疑静摩擦/爬行或刚度不够",
+      "模态谱有额外峰且随位置变 → 先怀疑传动链松动或装配预紧",
+      "低速力矩台阶、热耗随位置跳变 → 先怀疑摩擦不均或轴承预紧"
+    ],
+    "ask": [
+      "背隙、刚度、预紧的验收指标和测试方法是什么？",
+      "传动链各环节（减速、联轴、轴承）的刚度分配与共振频率？",
+      "低速摩擦特性、爬行阈值和热耗随预紧的变化曲线？"
+    ],
+    "act": "今天做一件小事：在调台上选一个轴，正反各走同一小步（如10μm）记录双向定位差，估背隙；再低速走一段看电流/力矩是否平滑。若手边有模态数据，找出随位置变化的那条峰，记下频率和位置，作为下次问供应商的具体证据。",
+    "goal": "能说出调台异常先查背隙、刚度、摩擦、共振、预紧中的哪一项，并给出一个验证动作。"
+  },
+  "ai": [
+    {
+      "t": "Anthropic 发布新版 Sonnet 与 Opus，增强 3D 能力",
+      "url": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/",
+      "d": "Anthropic 推出新一代 Sonnet/Opus 模型，新增 3D 相关能力，可处理三维几何/空间类任务。",
+      "why": "你日常做转台/调台定位精度、模态测试，3D 理解能力提升意味着可让模型辅助读三维测量数据、检查几何误差方向与热漂移趋势，作为「能判断、能提问」的横向工具，但验收仍需你用实测数据把关。"
+    },
+    {
+      "t": "Earendil 开源 agentic 操作系统 Pi Roam",
+      "url": "https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system/",
+      "d": "Earendil 发布开源智能体操作系统 Pi Roam，把 agent 调度、工具调用与系统层能力打包成可自部署的 OS。",
+      "why": "对你系统工程师式宽度有直接价值：可以理解「测试自动化」如何从 Codesys/ST 脚本升级到 agent 编排层，判断哪些重复测试（如最小步进、重复定位精度循环）值得交给 agent 跑，哪些必须人工验收。"
+    }
+  ],
+  "yesterday": "还没有反馈。做完今天这一步，把一句话判断发给我或写进 反馈.md，明天会显示在这里。"
+};
+
+function render(){
+  document.getElementById("date").textContent = DATA.date;
+  document.getElementById("stage").innerHTML =
+    `本周链条：<b>${DATA.chain.name}</b> · 第 <b>${DATA.chain.day}</b> / ${DATA.chain.layers.length} 层`;
+
+  let h = "";
+
+  h += `<section><h2>今天的任务 · 20 分钟</h2>`;
+  h += `<div class="block"><div class="t">${DATA.task.title}</div>
+    <div class="lbl">解决什么问题</div><div class="txt">${DATA.task.problem}</div>
+    <div class="lbl">关键指标</div><ul>${DATA.task.metrics.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">典型失效 → 先怀疑哪里</div><ul>${DATA.task.fail.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">该问专家什么</div><ul>${DATA.task.ask.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">用你手上的东西验证</div><div class="txt">${DATA.task.act}</div>
+    <div class="goal"><b>过关标准：</b>${DATA.task.goal}</div>
+  </div></section>`;
+
+  h += `<section><h2>AI 进展 · 3 分钟</h2>`;
+  DATA.ai.forEach(i => {
+    h += `<div class="block">
+      <div class="t"><a href="${i.url}" target="_blank" rel="noopener">${i.t}</a></div>
+      <div class="txt">${i.d}</div>
+      <div class="why">${i.why}</div>
+    </div>`;
+  });
+  h += `</section>`;
+
+  h += `<section><h2>昨天的一句话</h2><div class="block"><div class="txt">${DATA.yesterday}</div></div></section>`;
+
+  h += `<section><h2>本周链条一览</h2><div class="chain">`;
+  DATA.chain.layers.forEach((l,i) => {
+    const now = (i+1) === DATA.chain.day ? ' class="now"' : "";
+    h += `<div${now}><span>${i+1}</span>${l}</div>`;
+  });
+  h += `</div></section>`;
+
+  document.getElementById("body").innerHTML = h;
+}
+render();
+</script>
+</body>
+</html>
