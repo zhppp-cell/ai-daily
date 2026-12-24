@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统训练台</title>
+<style>
+  :root{
+    --bg:#ffffff; --text:#1a1a1a; --muted:#8a8a8a; --faint:#c2c2c2;
+    --line:#ededed; --link:#1a56db; --mark:#f2f6ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111214; --text:#e8e8e8; --muted:#8f9096; --faint:#4a4b50;
+      --line:#26272b; --link:#7aa2f7; --mark:#1b2333;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.78;-webkit-font-smoothing:antialiased;font-size:15px;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:54px 22px 80px}
+  h1{font-size:20px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .stage{font-size:13px;color:var(--muted);margin-top:16px;padding:9px 13px;background:var(--mark);border-radius:8px}
+  .stage b{color:var(--text)}
+  section{margin-top:42px}
+  h2{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.12em;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .block{padding:16px 0;border-bottom:1px solid var(--line)}
+  .block:last-child{border-bottom:none}
+  .t{font-size:16px;font-weight:600;line-height:1.55}
+  .t a{color:var(--text);text-decoration:none}
+  .t a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+  .lbl{color:var(--faint);font-size:11.5px;letter-spacing:.08em;margin-top:14px}
+  .txt{color:var(--muted);font-size:14px;margin-top:3px}
+  .txt b, .txt strong{color:var(--text);font-weight:600}
+  ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  li{margin:2px 0}
+  .goal{margin-top:12px;font-size:14px;color:var(--text);background:var(--mark);border-radius:8px;padding:10px 13px}
+  .why{font-size:14px;color:var(--muted);margin-top:6px}
+  .why b{color:var(--text)}
+  .chain{margin-top:6px}
+  .chain div{font-size:13.5px;color:var(--muted);padding:5px 0}
+  .chain div.now{color:var(--text);font-weight:600}
+  .chain span{display:inline-block;width:18px;color:var(--faint);font-variant-numeric:tabular-nums}
+  footer{margin-top:52px;color:var(--faint);font-size:12.5px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>系统训练台</h1>
+    <div class="sub" id="date"></div>
+    <div class="stage" id="stage"></div>
+  </header>
+  <div id="body"></div>
+  <footer>
+    每天 30 分钟：任务 20 分钟 + AI 进展 3 分钟 + 回顾<br>
+    <a href="./history.html">往期任务 →</a> · <a href="./合集.md">全部合集 →</a> · 云端自动更新 · 做完把你的一句话判断发给我
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  "date": "2026-12-24 周四",
+  "chain": {
+    "name": "故障诊断链",
+    "day": 5,
+    "layers": [
+      "第1层 指令/输入：上位机或Codesys下发的目标位置、速度、轨迹与同步触发信号，先确认指令本身是否正确、时序是否对齐、单位与坐标系是否一致。",
+      "第2层 控制与驱动：伺服驱动器（FOC电流环/速度环/位置环）与ST程序的参数、增益、限幅和使能逻辑，判断是控制饱和、跟随误差还是程序逻辑导致的偏差。",
+      "第3层 执行与传动：无刷电机、减速/传动链、转台轴承与调台机械结构，关注背隙、刚度、摩擦、模态共振与装配预紧对运动传递的影响。",
+      "第4层 负载与环境：待测镜及工装的质量、重心、惯量与夹持状态，叠加温度漂移、热耗导致的变形和外部振动，判断负载与环境是否改变了系统特性。",
+      "第5层 测量链：编码器/光栅尺、LMS加速度传感器、采集卡与触发同步，确认分辨率、安装偏心、滤波与采样率是否让测量本身失真。",
+      "第6层 数据处理：从原始采样到定位误差、重复定位精度、最小步进、模态频率与热漂移的算法链路，检查去趋势、滤波、统计口径与样本量是否合理。",
+      "第7层 指标/结论：把测量结果对照规格书与验收标准，区分随机误差、系统性偏差和热/模态耦合因素，给出可复现的根因判断与验收结论。"
+    ]
+  },
+  "task": {
+    "title": "第12链·第5层：确认测量链没在骗你",
+    "problem": "调台重复定位精度报0.8μm，但光栅尺分辨率1μm，读数本身已失真。模态测试频谱干净，可能是采样率不够或触发不同步把真实峰滤掉了。今天只练一件事：拿到数据先问测量链是否可信。",
+    "metrics": [
+      "分辨率：光栅尺/编码器分辨率应≤被测最小步进的1/5，否则最小步进测不出来",
+      "偏心：转台编码器安装偏心会让角度读数周期性波动，重复定位精度被高估",
+      "采样率：模态测试采样率≥分析最高频率的2.56倍，否则高频峰混叠成假峰",
+      "同步：LMS采集卡与伺服触发不同步，加速度与位置数据对不上时间轴"
+    ],
+    "fail": [
+      "最小步进测出0.5μm但光栅尺分辨率1μm → 先怀疑分辨率不够，读数在跳格",
+      "重复定位精度随转台角度周期性变化 → 先怀疑编码器安装偏心",
+      "模态频谱在某个频率突然干净 → 先怀疑采样率不足或抗混叠滤波设置",
+      "加速度与位置曲线相位对不上 → 先怀疑触发同步或采集卡时钟"
+    ],
+    "ask": [
+      "这台调台的光栅尺分辨率和安装偏心实测是多少？",
+      "LMS采集卡的采样率、抗混叠滤波和触发方式怎么设的？",
+      "重复定位精度测试时，编码器读数和激光干涉仪读数差多少？"
+    ],
+    "act": "翻出最近一次重复定位精度测试的原始数据，查三件事：光栅尺分辨率是否≤最小步进的1/5；转台转一圈的读数波动是否呈正弦（偏心特征）；LMS采样率是否≥分析最高频率2.56倍。把三个答案写进测试记录备注栏。",
+    "goal": "能对一份测试数据说出测量链哪一环可能失真，并给出分辨率、偏心、采样率、同步四项检查结论。"
+  },
+  "ai": [
+    {
+      "t": "Inferrax：Rust 与 Metal 4.1 的 LLM 引擎，在 23 GiB 显存中运行 95B MoE",
+      "url": "https://github.com/erfanzar/inferrex",
+      "d": "一个用 Rust 和 Metal 4.1 写的本地推理引擎，把 95B 参数量的 MoE 模型压缩到 23 GiB 显存内运行，属于推理侧工具链的新选项。",
+      "why": "你不需要自己写推理引擎，但要能判断「本地部署大模型」在显存、吞吐、确定性上的边界：这决定你们团队以后能不能在测试台旁的工控机上跑模型做日志分析或参数校验，也让你在验收这类工具时知道该问显存占用、量化方式、重复运行结果是否一致。"
+    },
+    {
+      "t": "用整数替代浮点实现确定性的 GPU 训练与推理（nocklayer）",
+      "url": "https://github.com/dj-haley/nocklayer",
+      "d": "一个尝试用整数运算取代浮点运算，让 GPU 训练和推理结果可复现、逐位确定的新项目，属于能力边界上的探索。",
+      "why": "这条直接接上你熟悉的「重复定位精度」思维：你在调台上关心同一条指令重复执行结果是否一致，GPU 侧也在解决同样的问题。以后若要用模型做测量数据回归或异常判定，确定性是能否通过验收的硬指标，这个项目给你一个可提问的参照点：浮点不确定性从哪来、整数方案代价是什么。"
+    }
+  ],
+  "yesterday": "还没有反馈。做完今天这一步，把一句话判断发给我或写进 反馈.md，明天会显示在这里。"
+};
+
+function render(){
+  document.getElementById("date").textContent = DATA.date;
+  document.getElementById("stage").innerHTML =
+    `本周链条：<b>${DATA.chain.name}</b> · 第 <b>${DATA.chain.day}</b> / ${DATA.chain.layers.length} 层`;
+
+  let h = "";
+
+  h += `<section><h2>今天的任务 · 20 分钟</h2>`;
+  h += `<div class="block"><div class="t">${DATA.task.title}</div>
+    <div class="lbl">解决什么问题</div><div class="txt">${DATA.task.problem}</div>
+    <div class="lbl">关键指标</div><ul>${DATA.task.metrics.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">典型失效 → 先怀疑哪里</div><ul>${DATA.task.fail.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">该问专家什么</div><ul>${DATA.task.ask.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">用你手上的东西验证</div><div class="txt">${DATA.task.act}</div>
+    <div class="goal"><b>过关标准：</b>${DATA.task.goal}</div>
+  </div></section>`;
+
+  h += `<section><h2>AI 进展 · 3 分钟</h2>`;
+  DATA.ai.forEach(i => {
+    h += `<div class="block">
+      <div class="t"><a href="${i.url}" target="_blank" rel="noopener">${i.t}</a></div>
+      <div class="txt">${i.d}</div>
+      <div class="why">${i.why}</div>
+    </div>`;
+  });
+  h += `</section>`;
+
+  h += `<section><h2>昨天的一句话</h2><div class="block"><div class="txt">${DATA.yesterday}</div></div></section>`;
+
+  h += `<section><h2>本周链条一览</h2><div class="chain">`;
+  DATA.chain.layers.forEach((l,i) => {
+    const now = (i+1) === DATA.chain.day ? ' class="now"' : "";
+    h += `<div${now}><span>${i+1}</span>${l}</div>`;
+  });
+  h += `</div></section>`;
+
+  document.getElementById("body").innerHTML = h;
+}
+render();
+</script>
+</body>
+</html>
