@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统训练台</title>
+<style>
+  :root{
+    --bg:#ffffff; --text:#1a1a1a; --muted:#8a8a8a; --faint:#c2c2c2;
+    --line:#ededed; --link:#1a56db; --mark:#f2f6ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111214; --text:#e8e8e8; --muted:#8f9096; --faint:#4a4b50;
+      --line:#26272b; --link:#7aa2f7; --mark:#1b2333;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.78;-webkit-font-smoothing:antialiased;font-size:15px;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:54px 22px 80px}
+  h1{font-size:20px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .stage{font-size:13px;color:var(--muted);margin-top:16px;padding:9px 13px;background:var(--mark);border-radius:8px}
+  .stage b{color:var(--text)}
+  section{margin-top:42px}
+  h2{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.12em;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .block{padding:16px 0;border-bottom:1px solid var(--line)}
+  .block:last-child{border-bottom:none}
+  .t{font-size:16px;font-weight:600;line-height:1.55}
+  .t a{color:var(--text);text-decoration:none}
+  .t a:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+  .lbl{color:var(--faint);font-size:11.5px;letter-spacing:.08em;margin-top:14px}
+  .txt{color:var(--muted);font-size:14px;margin-top:3px}
+  .txt b, .txt strong{color:var(--text);font-weight:600}
+  ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  li{margin:2px 0}
+  .goal{margin-top:12px;font-size:14px;color:var(--text);background:var(--mark);border-radius:8px;padding:10px 13px}
+  .why{font-size:14px;color:var(--muted);margin-top:6px}
+  .why b{color:var(--text)}
+  .chain{margin-top:6px}
+  .chain div{font-size:13.5px;color:var(--muted);padding:5px 0}
+  .chain div.now{color:var(--text);font-weight:600}
+  .chain span{display:inline-block;width:18px;color:var(--faint);font-variant-numeric:tabular-nums}
+  footer{margin-top:52px;color:var(--faint);font-size:12.5px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>系统训练台</h1>
+    <div class="sub" id="date"></div>
+    <div class="stage" id="stage"></div>
+  </header>
+  <div id="body"></div>
+  <footer>
+    每天 30 分钟：任务 20 分钟 + AI 进展 3 分钟 + 回顾<br>
+    <a href="./history.html">往期任务 →</a> · <a href="./合集.md">全部合集 →</a> · 云端自动更新 · 做完把你的一句话判断发给我
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  "date": "2026-12-28 周一",
+  "chain": {
+    "name": "验收链",
+    "day": 2,
+    "layers": [
+      "第1层：指令/输入——明确上位指令或工艺设定值（目标位置、步进量、轨迹、时序）由谁下发、以什么接口和协议传入，验收时先确认输入本身是否准确、可追溯。",
+      "第2层：控制器与程序——Codesys/ST 程序把指令翻译成伺服使能、位置环、插补与安全联锁，验收时看逻辑是否符合规格、限位与急停是否真正生效、参数是否被固化。",
+      "第3层：驱动与执行——FOC 无刷伺服把控制量变成电流与转矩，经减速/传动带动转台或调台，验收时看驱动器参数、电流环带宽、传动间隙与背隙是否在允许范围内。",
+      "第4层：机械与热——镜台本体、导轨、轴承与结构在负载和热耗下产生变形与漂移，验收时看热耗数据对应的温升曲线、模态测试给出的固有频率与刚度是否满足工况。",
+      "第5层：测量——用编码器/光栅/激光干涉仪等采集实际位置与姿态，验收时看测量链的溯源、分辨率、采样率与安装误差是否足以支撑被判指标。",
+      "第6层：指标——从测量数据算出定位精度、重复定位精度、最小步进、模态参数与热漂移，验收时看指标定义、测试条件、样本量与判定准则是否与需求一致。",
+      "第7层：结论——把指标对照规格书做出合格/不合格判定并形成可追溯报告，验收时看结论是否有明确依据、偏差是否被记录、问题是否闭环到上一层定位。"
+    ]
+  },
+  "task": {
+    "title": "验收链第2层：Codesys/ST程序——看逻辑、限位、急停、参数固化",
+    "problem": "调台验收时，程序把指令翻译成伺服使能、位置环、插补和安全联锁。你不需要写程序，但要能判断：逻辑是否符合规格、限位和急停是否真正生效、参数是否被固化。今天用20分钟建立检查清单。",
+    "metrics": [
+      "能说出ST程序里伺服使能、位置环、插补、安全联锁各对应哪段逻辑",
+      "能判断限位和急停是硬件切断还是软件判断，并知道验收时怎么验",
+      "能列出至少3个关键参数（如软限位、最大速度、回零偏移）并确认是否固化",
+      "能把一次重复定位精度异常追溯到程序参数或逻辑分支"
+    ],
+    "fail": [
+      "急停按下后轴仍能微动 → 先怀疑急停只进了软件判断，没切断伺服使能",
+      "软限位形同虚设 → 先怀疑限位参数被在线修改且未固化",
+      "重复定位精度忽好忽坏 → 先怀疑回零偏移或位置环参数未固化、被上位机覆盖",
+      "最小步进指令执行后不动 → 先怀疑插补/使能逻辑分支或死区参数"
+    ],
+    "ask": [
+      "急停和硬限位是走安全继电器直接切伺服使能，还是只进ST程序判断？",
+      "关键参数（软限位、最大速度、回零偏移）存在哪、掉电后是否保持、谁能改？",
+      "程序版本和参数文件如何锁定？验收时怎么证明现场跑的就是受控版本？"
+    ],
+    "act": "今天打开你最近一次调台的Codesys工程或验收记录，做三件事：①找到急停和限位的逻辑位置，确认是硬件切断还是软件判断；②列出3个关键参数（软限位、最大速度、回零偏移），查它们是否掉电保持、是否被上位机覆盖；③对照一次重复定位精度或最小步进异常数据，写出你怀疑的程序参数或逻辑分支。把结果记成一页检查清单。",
+    "goal": "能对任一调台说出：急停/限位是硬切还是软判、3个关键参数是否固化、异常时先查哪段程序逻辑。"
+  },
+  "ai": [
+    {
+      "t": "单张GB10上优化DeepSeek-v4.1-Flash-1214推理",
+      "url": "https://runtimenotes.com/blog/optimizing-deepseek-v4-1-flash-1214-inference-on-a-single-gb10/",
+      "d": "一篇工程笔记，讲如何在单张GB10上把DeepSeek-v4.1-Flash的推理跑起来并做性能优化，涉及显存、批处理、算子等取舍。",
+      "why": "这是「本地/边缘算力跑模型」能力边界的一次具体样本：对你这种要横向懂每一层的人，值得看清「模型能力」和「硬件约束」之间的接口——显存、延迟、吞吐、量化精度各自卡在哪。挂到你正在学的链条上：模态测试/热耗数据这类高频采集场景，未来很可能要在本地做实时异常检测或数据预处理，你需要能判断「这个模型能不能塞进现场工控机、延迟够不够、精度损失是否可接受」，并能向算法和硬件同事提问验收。"
+    },
+    {
+      "t": "Google为Gemini加护栏，防止其削弱密码学",
+      "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-weakening-cryptography/",
+      "d": "Google称正在给Gemini加防护措施，避免模型在生成代码或建议时输出削弱加密强度的实现。",
+      "why": "这是「能力边界」的另一面：模型写代码/给方案的能力在涨，但可靠性边界被厂商用护栏显式标出来。对你意味着：Codesys/ST程序、测试脚本、数据接口这些让AI辅助生成的场合，要建立「AI产出必须过验收」的习惯——不是看它写得多顺，而是看它有没有偷偷降低安全/精度/边界条件。挂到你的链条上：定位精度与重复定位精度测试的脚本、FOC伺服参数整定建议、热耗数据处理流程，凡是AI给的东西，你都要能判断「哪里可能被简化掉了」，并把护栏意识变成你的验收清单。"
+    }
+  ],
+  "yesterday": "还没有反馈。做完今天这一步，把一句话判断发给我或写进 反馈.md，明天会显示在这里。"
+};
+
+function render(){
+  document.getElementById("date").textContent = DATA.date;
+  document.getElementById("stage").innerHTML =
+    `本周链条：<b>${DATA.chain.name}</b> · 第 <b>${DATA.chain.day}</b> / ${DATA.chain.layers.length} 层`;
+
+  let h = "";
+
+  h += `<section><h2>今天的任务 · 20 分钟</h2>`;
+  h += `<div class="block"><div class="t">${DATA.task.title}</div>
+    <div class="lbl">解决什么问题</div><div class="txt">${DATA.task.problem}</div>
+    <div class="lbl">关键指标</div><ul>${DATA.task.metrics.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">典型失效 → 先怀疑哪里</div><ul>${DATA.task.fail.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">该问专家什么</div><ul>${DATA.task.ask.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="lbl">用你手上的东西验证</div><div class="txt">${DATA.task.act}</div>
+    <div class="goal"><b>过关标准：</b>${DATA.task.goal}</div>
+  </div></section>`;
+
+  h += `<section><h2>AI 进展 · 3 分钟</h2>`;
+  DATA.ai.forEach(i => {
+    h += `<div class="block">
+      <div class="t"><a href="${i.url}" target="_blank" rel="noopener">${i.t}</a></div>
+      <div class="txt">${i.d}</div>
+      <div class="why">${i.why}</div>
+    </div>`;
+  });
+  h += `</section>`;
+
+  h += `<section><h2>昨天的一句话</h2><div class="block"><div class="txt">${DATA.yesterday}</div></div></section>`;
+
+  h += `<section><h2>本周链条一览</h2><div class="chain">`;
+  DATA.chain.layers.forEach((l,i) => {
+    const now = (i+1) === DATA.chain.day ? ' class="now"' : "";
+    h += `<div${now}><span>${i+1}</span>${l}</div>`;
+  });
+  h += `</div></section>`;
+
+  document.getElementById("body").innerHTML = h;
+}
+render();
+</script>
+</body>
+</html>
